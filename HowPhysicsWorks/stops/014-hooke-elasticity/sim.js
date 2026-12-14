@@ -428,6 +428,20 @@
     raf = requestAnimationFrame(loop);
   }
 
+  /* Default load and an intact specimen. A material change keeps the animation
+     running; Reset (below) also pauses it. */
+  function resetState() {
+    ruptured = false;
+    snapTimer = 0;
+    weightFrac = DEFAULT_FRAC;
+    weightY = 0;
+    var slider = document.getElementById('weight-slider');
+    if (slider) { slider.value = DEFAULT_FRAC; slider.disabled = false; }
+    var labelEl = document.getElementById('weight-label');
+    if (labelEl) { labelEl.textContent = 'elastic'; }
+    draw();
+  }
+
   /* ── SimAPI (assigned synchronously at IIFE body level) ───── */
   window.SimAPI = {
     start: function () {
@@ -447,16 +461,10 @@
       var dot = document.querySelector('.sim-caption__dot');
       if (dot) { dot.classList.remove('is-running'); }
     },
+    /* Pause too: stop-shell.js shows "Play" after Reset, as on every other stop */
     reset: function () {
-      ruptured = false;
-      snapTimer = 0;
-      weightFrac = DEFAULT_FRAC;
-      weightY = 0;
-      var slider = document.getElementById('weight-slider');
-      if (slider) { slider.value = DEFAULT_FRAC; slider.disabled = false; }
-      var labelEl = document.getElementById('weight-label');
-      if (labelEl) { labelEl.textContent = 'elastic'; }
-      draw();
+      window.SimAPI.pause();
+      resetState();
     },
     destroy: function () {
       window.SimAPI.pause();
@@ -507,7 +515,7 @@
     if (sel) {
       sel.addEventListener('change', function () {
         currentMaterial = parseInt(sel.value, 10);
-        window.SimAPI.reset();
+        resetState();
       });
     }
 
